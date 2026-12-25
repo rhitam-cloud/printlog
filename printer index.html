@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Printlog · Page counter</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8f8fc;color:#212034;font:15px Arial,sans-serif}
+main{width:min(1060px,92%);margin:auto}
+header,.row,button,footer{display:flex;align-items:center;gap:10px}
+header,.between{justify-content:space-between}
+header{height:94px}
+strong{font-size:25px;letter-spacing:-1px}
+button,input{font:inherit;color:inherit;border:1px solid #dfdfe9;border-radius:11px;background:white;padding:0 15px;height:42px;min-width:0}
+button{cursor:pointer;justify-content:center;font-size:14px;font-weight:600}
+button:hover{background:#efedff}
+svg{flex:none}
+.hero,article{border-radius:23px;border:1px solid #e6e5ee;background:white}
+.hero{background:#e4deff;border-color:#dad2fb;position:relative;overflow:hidden;padding:35px 42px}
+h1,h2,p{margin:0}
+h1{font-size:17px;font-weight:500}
+#total{font-size:clamp(48px,6vw,76px);font-weight:bold;letter-spacing:-3px;margin:7px 0 21px;overflow-wrap:anywhere;max-width:62%}
+.stats{gap:0}
+.stats div{display:grid;gap:6px;font-size:14px;color:#565172}
+.stats div+div{border-left:1px solid #c7bfe8;padding-left:34px;margin-left:34px}
+b{font-size:24px;color:#212034}
+.art{position:absolute;width:37%;height:96%;right:4%;top:2%}
+section{display:grid;grid-template-columns:2fr 3fr;gap:22px;margin:23px 0}
+article{padding:28px;min-width:0;box-shadow:0 3px 8px #21203404}
+h2{font-size:21px;letter-spacing:-.6px}
+label{display:block;font-size:14px;font-weight:600;margin:23px 0 9px}
+.step{border:1px solid #dedde8;border-radius:13px;padding:7px}
+.step button{background:#f1effe;color:#6446db;border:none;width:44px;font-size:24px}
+.step button:hover{background:#e3dcff}
+input{width:100%;height:46px}
+#pages{text-align:center;font-size:26px;font-weight:bold;border:none;appearance:textfield}
+input::-webkit-inner-spin-button{appearance:none}
+.quick{margin-top:10px}
+.quick button{flex:1;height:35px;font-size:13px;padding:0}
+.save{background:#694aeb;color:white;width:100%;height:49px;border:none;margin-top:24px;font-size:16px}
+.save:hover{background:#573ad6}
+#history{display:flex;flex-direction:column}
+small{background:#f1effb;color:#6048be;border-radius:20px;padding:6px 11px;font-size:13px}
+#empty{margin:auto;text-align:center;padding:36px 0}
+h3{font-size:17px;margin:15px 0 8px}
+p,footer,time{color:#747386;font-size:14px;line-height:1.5}
+footer{justify-content:center;margin:25px 0;font-size:13px}
+#list{max-height:350px;overflow:auto;margin-top:15px}
+.entry{border-top:1px solid #eeeef4;padding:14px 0}
+.entry button{padding:8px;border:none;color:#757387}
+.entry b{font-size:16px}
+@media(max-width:740px){section{grid-template-columns:1fr}header{height:76px}.hero,article{padding:22px}.art{width:43%;right:1%;height:78%}.stats div+div{padding-left:19px;margin-left:19px}strong{font-size:22px}header button{padding:0 10px}#total{font-size:42px}}
+</style>
+<main>
+<header><strong class="row"><svg width="37" height="37" viewBox="0 0 38 38"><rect width="38" height="38" rx="11" fill="#694aeb"/><g stroke="white" stroke-width="2" fill="none" stroke-linejoin="round"><path d="M12 14V8H26V14M12 24H8V14H30V24H26M12 21H26V30H12Z"/><path d="M24 17.5h3"/></g></svg>Printlog</strong>
+<button id="download"><svg width="17" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v11m-4-4 4 4 4-4M3 13v5h14v-5"/></svg>Export CSV</button></header>
+<div class="hero">
+<h1>Total pages printed</h1><div id="total" aria-live="polite">0</div>
+<div class="row stats"><div>Today<b id="daily">0</b></div><div>This month<b id="monthly">0</b></div><div>Print jobs<b id="jobs">0</b></div></div>
+<svg class="art" aria-hidden="true" viewBox="0 0 380 250">
+<ellipse cx="192" cy="213" rx="137" ry="13" fill="#c9bef7"/>
+<g stroke="#292542" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+<path fill="#9580f3" d="M93 88V68Q93 60 101 60H268Q277 60 277 69V92Z"/>
+<path fill="white" d="M115 91V26H229L254 50V91Z"/><path fill="#d0c6ff" d="M229 26V51H254"/>
+<path stroke="#b2a3f3" stroke-width="5" d="M138 48h60m-60 15h90"/>
+<rect x="72" y="93" width="226" height="99" rx="19" fill="#6450c6"/>
+<rect x="65" y="81" width="240" height="98" rx="19" fill="#a895ff"/>
+<path fill="#c3b7ff" d="M65 116V101Q65 81 85 81H285Q305 81 305 101V116Z"/>
+<circle cx="278" cy="99" r="6" fill="#86efbd"/><path d="M90 99h22m10 0h4"/>
+<rect x="94" y="139" width="182" height="34" rx="8" fill="#373152"/>
+<path fill="white" d="M115 154H255Q256 201 283 219H135Q114 201 115 154Z"/>
+<path stroke="#ada0ed" stroke-width="5" d="M139 173h87m-84 13h90m-84 13h54"/>
+<path fill="#ffe076" d="M48 39Q50 59 66 61Q50 64 48 82Q45 64 30 61Q45 59 48 39ZM331 129Q334 150 350 153Q334 156 331 177Q328 156 312 153Q328 150 331 129Z"/>
+<path d="M303 57l13-15m-4 26 21-5M39 131l-13-5m14 18-16 5"/>
+</g></svg></div>
+<section><article><h2>Log a print job</h2>
+<form id="log"><label for="pages">Pages printed</label>
+<div class="row step"><button type="button" data-n="-1" aria-label="Decrease">−</button><input id="pages" type="number" min="1" max="999999999" required value="1"><button type="button" data-n="1" aria-label="Increase">+</button></div>
+<div class="row quick"><button type="button" data-n="5">+5</button><button type="button" data-n="10">+10</button><button type="button" data-n="25">+25</button><button type="button" data-n="50">+50</button></div>
+<label for="day">Print date</label><input id="day" type="date" required>
+<button class="save"><span style="font-size:22px;font-weight:400">+</span> Log print job</button></form></article>
+<article id="history"><div class="row between"><h2>Print history</h2><small id="badge"></small></div>
+<div id="list"></div>
+<div id="empty"><svg width="88" height="82" viewBox="0 0 88 82" aria-hidden="true"><circle cx="44" cy="41" r="40" fill="#f2efff"/><g stroke="#7861d9" stroke-width="2.3" stroke-linejoin="round"><rect x="23" y="21" width="34" height="44" rx="4" fill="#d3caff" transform="rotate(-12 40 43)"/><rect x="32" y="16" width="34" height="44" rx="4" fill="white"/><path d="M39 28h20M39 36h20M39 44h12"/></g></svg>
+<h3>No print jobs yet</h3><p>Log your first print job to see it here.</p></div></article></section>
+<footer><svg width="15" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="7" width="12" height="8" rx="2"/><path d="M5 7V4a3 3 0 0 1 6 0v3"/></svg>Saved locally in this browser</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),key='printlog:'+location.pathname.replace(/index\.html$/,'')
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+const fmt=n=>n.toLocaleString('en-US')
+let records=[]
+function render(){
+ const now=today()
+ $('day').max=now
+ const sum=prefix=>fmt(records.reduce((s,r)=>s+(r.date.startsWith(prefix)?r.pages:0),0))
+ $('total').textContent=sum('')
+ $('daily').textContent=sum(now)
+ $('monthly').textContent=sum(now.slice(0,7))
+ $('jobs').textContent=fmt(records.length)
+ $('badge').textContent=fmt(records.length)+(records.length===1?' job':' jobs')
+ $('empty').hidden=!!records.length
+ $('list').replaceChildren()
+ records.forEach((r,i)=>{
+ const row=document.createElement('div')
+ row.className='row between entry'
+ row.innerHTML='<div><b></b><br><time></time></div><button>Delete</button>'
+ row.querySelector('b').textContent=fmt(r.pages)+(r.pages===1?' page':' pages')
+ row.querySelector('time').textContent=new Date(r.date+'T12:00').toLocaleDateString('en-US',{dateStyle:'medium'})
+ row.querySelector('button').onclick=()=>{if(confirm('Delete this print job and subtract its pages?'))save(records.filter((_,j)=>j!==i))}
+ $('list').append(row)
+ })
+}
+function save(next){
+ try{localStorage.setItem(key,JSON.stringify(next))}
+ catch{alert('Could not save. Check browser storage permissions and space.');return false}
+ records=next;render();return true
+}
+document.querySelectorAll('[data-n]').forEach(btn=>btn.onclick=()=>{
+ $('pages').value=Math.max(1,Math.min(999999999,Number($('pages').value)+Number(btn.dataset.n)))
+})
+$('log').onsubmit=e=>{
+ e.preventDefault()
+ if(save([{pages:Number($('pages').value),date:$('day').value},...records].sort((a,b)=>b.date.localeCompare(a.date)))){
+ $('pages').value=1;$('day').value=today();$('list').scrollTop=0
+ }
+}
+$('download').onclick=()=>{
+ const csv=['Print date,Pages',...records.map(r=>r.date+','+r.pages)].join('\r\n')
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}))
+ a.download='printlog-'+today()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+function load(){
+ try{records=JSON.parse(localStorage.getItem(key)||'[]')}
+ catch{alert('Cannot read saved history. Check browser storage settings.');$('log').querySelector('.save').disabled=true}
+ render()
+}
+$('day').value=today()
+load()
+window.addEventListener('storage',load)
+setInterval(()=>{if(today()!==$('day').max){if($('day').value===$('day').max)$('day').value=today();render()}},10000)
+</script>
+</html>
